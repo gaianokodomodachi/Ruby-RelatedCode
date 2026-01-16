@@ -1,0 +1,43 @@
+{
+  "goals": [
+    {
+      "id": "e0de46ee",
+      "name": "咔咔",
+      "content": "ruby检查",
+      "minutes": 5,
+      "created_at": 1768553489,
+      "date": "2026-01-16",
+      "achieved": true,
+      "achieved_at": 1768554023,
+      "reactions": {
+        "👏": 0,
+        "🔥": 0,
+        "🌱": 0
+      }
+    },
+    {
+      "id": "727fa4f1",
+      "name": "kaka",
+      "content": "ruby check",
+      "minutes": 5,
+      "created_at": 1768554041,
+      "date": "2026-01-16",
+      "achieved": true,
+      "achieved_at": 1768554044,
+      "reactions": {
+        "👏": 0,
+        "🔥": 0,
+        "🌱": 0
+      }
+    }
+  ],
+  "focus": [
+    {
+      "id": "f0f49cf6",
+      "level": "死んでる",
+      "note": "zzz",
+      "created_at": 1768554054,
+      "date": "2026-01-16"
+    }
+  ]
+}

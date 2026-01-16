@@ -1,0 +1,232 @@
+<div class="page">
+  <nav class="topbar">
+    <div class="brand">
+      <span class="brand__mark">ST</span>
+      <span class="brand__name">StudyTogether SNS</span>
+    </div>
+    <div class="navlinks">
+      <a href="#goal">今日の目標</a>
+      <a href="#timeline">タイムライン</a>
+      <a href="#focus">集中度チェック</a>
+      <a href="#records">学習記録</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero__copy">
+      <p class="tag">勉強サボりがちな人のための学習共有システム</p>
+      <h1>ひとりじゃない勉強。</h1>
+      <p class="lead">
+        今日の小さな目標を宣言して、ゆるく進捗を共有。<br>
+        1時間ごとの集中度チェックで、自分のペースを取り戻そう。
+      </p>
+      <div class="hero__meta">
+        <div>
+          <span class="label">今日</span>
+          <span class="value"><%= h @today_label %></span>
+        </div>
+        <div>
+          <span class="label">達成率</span>
+          <span class="value"><%= @rate_today %>%</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero__card">
+      <h2>今日のひとこと励まし</h2>
+      <p class="cheer">“<%= h @cheer %>”</p>
+      <p class="cheer__note">今日の気分で、ゆるくいこう。</p>
+    </div>
+  </header>
+
+  <% if @error == "goal" %>
+    <div class="alert">目標内容を入力してください。</div>
+  <% elsif @error == "focus" %>
+    <div class="alert">集中度を選んでから送信してください。</div>
+  <% end %>
+
+  <main class="grid">
+    <section id="goal" class="panel reveal">
+      <div class="panel__head">
+        <h2>今日の学習目標を投稿</h2>
+        <span class="panel__tag">毎日1つ</span>
+      </div>
+      <form class="form" action="/goals" method="post">
+        <label>
+          名前（任意）
+          <input type="text" name="name" placeholder="ニックネーム">
+        </label>
+        <label>
+          今日の目標
+          <input type="text" name="content" placeholder="例: レポート1ページ書く">
+        </label>
+        <label>
+          予定時間（分）
+          <input type="number" name="minutes" min="1" placeholder="例: 30">
+        </label>
+        <button type="submit" class="primary">投稿する</button>
+      </form>
+      <p class="helper">達成したらタイムラインの「達成」ボタンを押してください。</p>
+    </section>
+
+    <section id="focus" class="panel reveal">
+      <div class="panel__head">
+        <h2>集中度チェック</h2>
+        <span class="panel__tag">1時間ごと</span>
+      </div>
+      <form class="form" action="/focus" method="post">
+        <div class="choices">
+          <% @focus_levels.each do |level| %>
+            <label class="choice">
+              <input type="radio" name="level" value="<%= h level %>">
+              <span><%= h level %></span>
+            </label>
+          <% end %>
+        </div>
+        <label>
+          ひとこと（任意）
+          <input type="text" name="note" placeholder="例: 眠気が強い…">
+        </label>
+        <button type="submit" class="secondary">記録する</button>
+      </form>
+      <div class="focus-log">
+        <h3>最新の自己申告</h3>
+        <% if @focus_recent.empty? %>
+          <p class="muted">まだ記録がありません。</p>
+        <% else %>
+          <ul>
+            <% @focus_recent.each do |entry| %>
+              <li>
+                <span class="focus-level"><%= h entry[:level] %></span>
+                <span class="focus-time"><%= format_time(entry[:created_at]) %></span>
+                <% unless entry[:note].to_s.empty? %>
+                  <span class="focus-note"><%= h entry[:note] %></span>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+      </div>
+    </section>
+
+    <section id="timeline" class="panel wide reveal">
+      <div class="panel__head">
+        <h2>みんなの進捗タイムライン</h2>
+        <span class="panel__tag">リアクションだけ</span>
+      </div>
+      <% if @goals.empty? %>
+        <p class="muted">まだ投稿がありません。最初の目標を投稿してみましょう。</p>
+      <% else %>
+        <div class="timeline">
+          <% @goals.each do |goal| %>
+            <article class="goal">
+              <div class="goal__meta">
+                <span class="goal__name"><%= h goal[:name] %></span>
+                <span class="goal__time"><%= format_time(goal[:created_at]) %></span>
+              </div>
+              <p class="goal__content"><%= h goal[:content] %></p>
+              <div class="goal__tags">
+                <% if goal[:minutes] %>
+                  <span class="chip">予定 <%= goal[:minutes] %> 分</span>
+                <% end %>
+                <% if goal[:achieved] %>
+                  <span class="chip success">達成 <%= format_time(goal[:achieved_at]) %></span>
+                <% else %>
+                  <span class="chip pending">進行中</span>
+                <% end %>
+              </div>
+              <div class="goal__actions">
+                <% unless goal[:achieved] %>
+                  <form action="/goals/achieve" method="post">
+                    <input type="hidden" name="id" value="<%= h goal[:id] %>">
+                    <button type="submit" class="tiny">達成</button>
+                  </form>
+                <% end %>
+                <form class="reactions" action="/react" method="post">
+                  <input type="hidden" name="id" value="<%= h goal[:id] %>">
+                  <% @reactions.each do |emoji| %>
+                    <button type="submit" name="emoji" value="<%= h emoji %>">
+                      <span class="emoji"><%= h emoji %></span>
+                      <span class="count"><%= goal[:reactions][emoji] %></span>
+                    </button>
+                  <% end %>
+                </form>
+              </div>
+            </article>
+          <% end %>
+        </div>
+      <% end %>
+    </section>
+
+    <section id="records" class="panel wide reveal">
+      <div class="panel__head">
+        <h2>学習記録</h2>
+        <span class="panel__tag">前日比較</span>
+      </div>
+      <div class="records">
+        <div class="record">
+          <h3>今日</h3>
+          <p class="record__date"><%= h @summary_today[:date] %></p>
+          <div class="record__stats">
+            <div>
+              <span class="label">目標数</span>
+              <span class="value"><%= @summary_today[:goals_total] %></span>
+            </div>
+            <div>
+              <span class="label">達成数</span>
+              <span class="value"><%= @summary_today[:goals_done] %></span>
+            </div>
+            <div>
+              <span class="label">達成率</span>
+              <span class="value"><%= @rate_today %>%</span>
+            </div>
+            <div>
+              <span class="label">予定分</span>
+              <span class="value"><%= @summary_today[:minutes_total] %></span>
+            </div>
+            <div>
+              <span class="label">達成分</span>
+              <span class="value"><%= @summary_today[:minutes_done] %></span>
+            </div>
+          </div>
+          <div class="record__focus">
+            <% @summary_today[:focus_counts].each do |level, count| %>
+              <span class="chip"><%= h level %> <%= count %></span>
+            <% end %>
+          </div>
+        </div>
+        <div class="record">
+          <h3>前日</h3>
+          <p class="record__date"><%= h @summary_yesterday[:date] %></p>
+          <div class="record__stats">
+            <div>
+              <span class="label">目標数</span>
+              <span class="value"><%= @summary_yesterday[:goals_total] %></span>
+            </div>
+            <div>
+              <span class="label">達成数</span>
+              <span class="value"><%= @summary_yesterday[:goals_done] %></span>
+            </div>
+            <div>
+              <span class="label">達成率</span>
+              <span class="value"><%= @rate_yesterday %>%</span>
+            </div>
+            <div>
+              <span class="label">予定分</span>
+              <span class="value"><%= @summary_yesterday[:minutes_total] %></span>
+            </div>
+            <div>
+              <span class="label">達成分</span>
+              <span class="value"><%= @summary_yesterday[:minutes_done] %></span>
+            </div>
+          </div>
+          <div class="record__focus">
+            <% @summary_yesterday[:focus_counts].each do |level, count| %>
+              <span class="chip"><%= h level %> <%= count %></span>
+            <% end %>
+          </div>
+        </div>
+      </div>
+      <p class="helper">毎日積み上げた記録は <code>data/store.json</code> に保存されます。</p>
+    </section>
+  </main>
+</div>
